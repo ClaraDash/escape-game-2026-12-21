@@ -1,0 +1,50 @@
+/* I Am the Room — the page is a dark corridor; the room is the light. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0d0b13 radial-gradient(1100px 620px at 50% 38%, #241d36 0%, #0d0b13 68%);
+  color: #e6dcc0;
+  font-family: Georgia, 'Times New Roman', serif;
+  min-height: 100vh;
+}
+#stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+#game {
+  width: min(1280px, calc(100vw - 28px), calc((100dvh - 58px) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 2px solid rgba(232, 179, 75, 0.45);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(20, 16, 30, 0.8);
+  background: #17141f;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#foot {
+  margin: 0;
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: rgba(230, 220, 192, 0.72);
+  text-align: center;
+}
+
+@media (max-height: 780px) {
+  #stage { padding: 0; gap: 0; }
+  #foot { display: none; }
+  #game {
+    width: min(100vw, calc(100dvh * 16 / 9));
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
