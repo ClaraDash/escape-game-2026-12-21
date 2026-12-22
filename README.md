@@ -78,6 +78,9 @@ the corridor beyond the east wall as the countdown falls.
   through its joints, and moonlight crawling east across your floor as
   the guard's fuse burns down. Kill the lamp and only the moonbeam and
   the mouse's eyes remain.
+- **Debrief** — win or caught, the room files its own report: a stamped
+  grade (S to D), what the walls did well, and one concrete lesson for
+  the next attempt. The architecture did the escaping; it grades itself.
 - **Locks** — the brass key turns itself when he reaches the door carrying
   it; the keypad answers only a prisoner standing at it who has seen the
   code (type digits or use the on-screen pad — brute force just buzzes);
@@ -116,7 +119,7 @@ Hand in the entry the way the grader does:
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-node tests/selftest.mjs   # 84 checks: every room solved through the room's own verbs
+node tests/selftest.mjs   # 89 checks: every room solved through the room's own verbs
 ```
 
 ## Layout

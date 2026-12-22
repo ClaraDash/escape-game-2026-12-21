@@ -13,6 +13,7 @@ import { createMemory, noteEvent, noteVerb, stepMemory, drawMemoryToasts, drawMe
 import { drawBriefing } from './briefing.js';
 import { createAmbience, stepAmbience, drawAmbience } from './ambience.js';
 import { createEcho, sendEcho, stepEcho, drawEcho } from './echo.js';
+import { drawDebrief } from './debrief.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -370,8 +371,8 @@ function render() {
   else if (screen === 'rooms') drawRooms(ctx, state, time, ui);
   else if (screen === 'help') drawHelp(ctx, state, time, ui);
   else if (screen === 'pause') drawPause(ctx, state, time, ui);
-  else if (screen === 'won') { drawHud(ctx, state, time, ui); drawWon(ctx, state, time, ui); }
-  else if (screen === 'caught') { drawHud(ctx, state, time, ui); drawCaught(ctx, state, time, ui); }
+  else if (screen === 'won') { drawHud(ctx, state, time, ui); drawWon(ctx, state, time, ui); drawDebrief(ctx, state, canvas.width, canvas.height, time); }
+  else if (screen === 'caught') { drawHud(ctx, state, time, ui); drawCaught(ctx, state, time, ui); drawDebrief(ctx, state, canvas.width, canvas.height, time); }
   else if (screen === 'campaign') drawCampaign(ctx, state, time, ui);
 }
 

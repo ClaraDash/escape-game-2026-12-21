@@ -16,6 +16,7 @@ import { createMemory, noteEvent, noteVerb, unlockMemory, memoryCount, rankFor, 
 import { lockChain, difficultyOf, dossierLines } from '../game/src/briefing.js';
 import { createAmbience, stepAmbience } from '../game/src/ambience.js';
 import { createEcho, sendEcho, stepEcho, echoTargets, echoGlow } from '../game/src/echo.js';
+import { gradeRoom, verdictLines, lessonFor } from '../game/src/debrief.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 let passed = 0;
@@ -320,6 +321,19 @@ check('guard rooms patrol', LEVELS.filter((l) => l.guard).length === 3);
   check('the door answers the echo', echoGlow(echo, 'door') > 0);
   for (let t = 0; t < 5; t += DT) stepEcho(echo, DT);
   check('echo ready again after cooldown', sendEcho(echo, s) === true);
+}
+{
+  // Debrief: the room grades itself, not the prisoner.
+  const s = createGame(5, 7);
+  s.phase = 'won'; s.score = 2384; s.stars = 3; s.timeLeft = 96; s.detections = 0;
+  check('a clean escape grades S', gradeRoom(s).grade === 'S');
+  check('verdict speaks as the room', verdictLines(s).some((l) => l.includes('proud')));
+  check('a perfect room has nothing to fix', lessonFor(s).includes('Nothing to fix'));
+  s.detections = 2;
+  check('glimpses earn a lamp lesson', lessonFor(s).includes('kill the lamp'));
+  const c = createGame(3, 2);
+  c.phase = 'caught'; c.timeLeft = 0;
+  check('caught rooms file a lesson', verdictLines(c).length >= 3 && lessonFor(c).includes('fuse'));
 }
 
 console.log(`selftest: ${passed} passed, ${failed} failed`);
