@@ -137,6 +137,17 @@ export function playEvent(type) {
       tone(523, 0.3, 'sine', 0.08);
       tone(784, 0.4, 'sine', 0.07, null, 0.18);
       break;
+    case 'echo':
+      tone(180, 0.5, 'sine', 0.4, 90);
+      tone(720, 0.7, 'triangle', 0.1, 680, 0.12);
+      tone(1080, 0.9, 'sine', 0.07, 1010, 0.3);
+      tone(1440, 1.1, 'sine', 0.045, 1360, 0.52);
+      noise(0.16, 0.08, 900, 0, 'bandpass');
+      break;
+    case 'whisper':
+      noise(0.4, 0.05, 2600, 0, 'bandpass');
+      tone(1180, 0.35, 'sine', 0.035, 940);
+      break;
     case 'caught':
       tone(392, 0.5, 'sawtooth', 0.16, 196);
       tone(185, 0.9, 'sawtooth', 0.16, 92, 0.25);

@@ -309,20 +309,22 @@ export function drawTitle(ctx, state, time, ui) {
     ['⚖ TILT', 'W A S D rolls loose\nkeys under grates'],
     ['💡 FLICK', 'Space kills the lamp;\nhidden ink glows'],
     ['👂 KNOCK', 'click the floor;\nhe walks to the sound'],
+    ['🔔 ECHO', 'press E: knock on\nyourself, hear locks'],
   ];
   verbs.forEach(([title, body], i) => {
-    const x = VIEW_W / 2 - 352 + i * 182;
-    panel(ctx, x, 352, 168, 104);
-    ctx.font = '900 17px Verdana, sans-serif';
+    const x = VIEW_W / 2 - 364 + i * 148;
+    panel(ctx, x, 352, 136, 104);
+    ctx.font = '900 15.5px Verdana, sans-serif';
     ctx.fillStyle = '#ffd76a';
-    ctx.fillText(title, x + 84, 384);
-    ctx.font = '600 13px Georgia, serif';
+    ctx.fillText(title, x + 68, 384);
+    ctx.font = '600 12px Georgia, serif';
     ctx.fillStyle = '#e6dcc0';
-    body.split('\n').forEach((line, j) => ctx.fillText(line, x + 84, 408 + j * 19));
+    body.split('\n').forEach((line, j) => ctx.fillText(line, x + 68, 408 + j * 19));
   });
   drawButton(ctx, ui, 'start', VIEW_W / 2 - 150, 486, 300, 58, '▶  BECOME THE ROOM', { primary: true, font: 19 });
-  drawButton(ctx, ui, 'rooms', VIEW_W / 2 - 150, 556, 144, 44, 'ROOMS', { font: 15 });
-  drawButton(ctx, ui, 'help', VIEW_W / 2 + 6, 556, 144, 44, 'HOW TO BE', { font: 15 });
+  drawButton(ctx, ui, 'rooms', VIEW_W / 2 - 226, 556, 144, 44, 'ROOMS', { font: 15 });
+  drawButton(ctx, ui, 'memory', VIEW_W / 2 - 72, 556, 144, 44, 'MEMORY', { font: 15 });
+  drawButton(ctx, ui, 'help', VIEW_W / 2 + 82, 556, 144, 44, 'HOW TO BE', { font: 15 });
   ctx.font = '600 13px Georgia, serif';
   ctx.fillStyle = 'rgba(220,205,175,0.75)';
   ctx.fillText('Six rooms · three kinds of lock · one guard coming back · Enter to start', VIEW_W / 2, 640);
@@ -393,13 +395,15 @@ export function drawHelp(ctx, state, time, ui) {
     ['🧱 SLIDE', 'Drag a wall panel, bookshelf or crate. Tab selects, arrows slide. Furniture cuts a guard’s sightline.'],
     ['⚖ TILT', 'Hold W A S D. Your floor leans; loose keys and cranks roll, even under grates he cannot pass.'],
     ['💡 FLICK', 'Space. Your lamp dies for a few seconds: hidden ink glows, and a guard’s eyes half-close.'],
+    ['🔔 ECHO', 'E. Knock on yourself: a ring runs through your walls and every lock you wear answers in gold.'],
+    ['🗣 WHISPER', 'The chalk ribbon is your own voice, naming the next lock. The memory wall keeps what you have done.'],
     ['🔐 LOCKS', 'Brass key he carries · keypad code he must see written on you · pressure dial he fits a crank to, you turn with [ ].'],
     ['⏳ GUARD', 'He returns when the countdown ends, and his torch cone is his eyes. A shelf between them is a wall.'],
-    ['⌨ KEYS', 'P pause · R restart room · M mute · H help · 1–6 rooms · digits type the keypad code.'],
+    ['⌨ KEYS', 'E echo · P pause · R restart room · M mute · H help · 1–6 rooms · digits type the keypad code.'],
   ];
   ctx.textAlign = 'left';
   rows.forEach(([label, body], i) => {
-    const y = 196 + i * 56;
+    const y = 188 + i * 44;
     ctx.font = '900 16px Verdana, sans-serif';
     ctx.fillStyle = '#ffd76a';
     ctx.fillText(label, VIEW_W / 2 - 392, y);

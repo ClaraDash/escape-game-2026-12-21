@@ -5,9 +5,14 @@
 import { createGame, step, knock, flick, slideBlock, submitCode, turnDial } from './sim.js';
 import { LEVELS } from './levels.js';
 import { drawRoom, pxToTile, TILE, OX, OY, KEYPAD_RECT, DIAL_RECT } from './render.js';
-import { drawHud, drawTitle, drawRooms, drawHelp, drawPause, drawWon, drawCaught, drawCampaign } from './hud.js';
+import { drawHud, drawTitle, drawRooms, drawHelp, drawPause, drawWon, drawCaught, drawCampaign, drawButton } from './hud.js';
 import { initSound, playEvent, playTiltCreak, setMuted, isMuted } from './sound.js';
 import { shotState } from './shots.js';
+import { createWhisper, stepWhisper, drawWhisper } from './whisper.js';
+import { createMemory, noteEvent, noteVerb, stepMemory, drawMemoryToasts, drawMemoryWall } from './memory.js';
+import { drawBriefing } from './briefing.js';
+import { createAmbience, stepAmbience, drawAmbience } from './ambience.js';
+import { createEcho, sendEcho, stepEcho, drawEcho } from './echo.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -33,6 +38,12 @@ const ui = {
 let mouse = { x: 0, y: 0 };
 let drag = null;
 let tiltCreakT = 0;
+// The room's newer senses: a voice (whisper), a memory, a living body
+// (ambience) and an ear pressed to its own walls (echo).
+const whisper = createWhisper();
+const memory = createMemory();
+const ambience = createAmbience(7);
+const echo = createEcho();
 
 function loadProgress() {
   try {
@@ -57,6 +68,19 @@ function startRoom(index) {
   ui.codeEntry = '';
   ui.selectedBlock = 0;
   state.selectedBlock = 0;
+  whisper.id = null;
+  whisper.text = '';
+  whisper.shown = 0;
+  echo.rings.length = 0;
+  echo.cooldown = 0;
+  echo.lastTargets = [];
+}
+
+// Before becoming a room, read its dossier: blueprint, lock chain, the
+// guard's schedule. The countdown does not run while the walls think.
+function briefRoom(index) {
+  startRoom(index);
+  screen = 'briefing';
 }
 
 function recordWin() {
@@ -69,6 +93,7 @@ function recordWin() {
 function handleEvents() {
   for (const ev of state.events) {
     playEvent(ev.type);
+    noteEvent(memory, state, ev);
     if (ev.type === 'won') {
       recordWin();
       screen = 'won';
@@ -88,7 +113,10 @@ function handleEvents() {
 
 function pressButton(id) {
   initSound();
-  if (id === 'start') startRoom(firstUnfinished());
+  if (id === 'start') briefRoom(firstUnfinished());
+  else if (id === 'become') screen = 'play';
+  else if (id === 'memory') { returnScreen = screen; screen = 'memory'; }
+  else if (id === 'echo') doEcho();
   else if (id === 'rooms') { returnScreen = screen === 'play' ? 'pause' : screen; screen = 'rooms'; }
   else if (id === 'help') { returnScreen = screen; screen = 'help'; }
   else if (id === 'back') screen = returnScreen === 'rooms' || returnScreen === 'help' ? 'title' : returnScreen;
@@ -96,10 +124,10 @@ function pressButton(id) {
   else if (id === 'resume') screen = 'play';
   else if (id === 'pause') { if (screen === 'play') screen = 'pause'; }
   else if (id === 'restart') startRoom(state.levelIndex);
-  else if (id === 'next') startRoom(Math.min(LEVELS.length - 1, state.levelIndex + 1));
+  else if (id === 'next') briefRoom(Math.min(LEVELS.length - 1, state.levelIndex + 1));
   else if (id === 'campaign') screen = 'campaign';
-  else if (id.startsWith('room')) startRoom(Number(id.slice(4)));
-  else if (id === 'flick') flick(state);
+  else if (id.startsWith('room')) briefRoom(Number(id.slice(4)));
+  else if (id === 'flick') { flick(state); noteVerb(memory, 'flick'); }
   else if (id === 'openKeypad') { ui.keypadOpen = true; ui.codeEntry = ''; }
   else if (id === 'dialMinus') turnDial(state, -15);
   else if (id === 'dialPlus') turnDial(state, 15);
@@ -123,6 +151,15 @@ function submitCodeEntry() {
   const result = submitCode(state, ui.codeEntry);
   if (result !== 'open') ui.codeEntry = '';
   handleEvents();
+}
+
+// The room knocks on itself and listens: every lock it wears answers.
+function doEcho() {
+  if (screen !== 'play') return;
+  if (sendEcho(echo, state)) {
+    noteVerb(memory, 'echo');
+    playEvent('echo');
+  }
 }
 
 function canvasPos(event) {
@@ -156,6 +193,7 @@ canvas.addEventListener('mousemove', (event) => {
       const moved = (dx && slideBlock(state, drag.index, dx, 0)) ||
         (dy && slideBlock(state, drag.index, 0, dy));
       if (!moved) break;
+      if (!drag.moved) noteVerb(memory, 'slide');
       drag.moved = true;
     }
     handleEvents();
@@ -193,6 +231,7 @@ canvas.addEventListener('mousedown', (event) => {
   const [tx, ty] = pxToTile(x, y);
   if (tx >= 1 && tx < 17 && ty >= 1 && ty < 10) {
     knock(state, tx, ty);
+    noteVerb(memory, 'knock');
     handleEvents();
   }
 });
@@ -208,10 +247,11 @@ window.addEventListener('keydown', (event) => {
     setMuted(!isMuted());
     return;
   }
-  if (screen === 'title' && (k === 'Enter' || k === ' ')) { startRoom(firstUnfinished()); return; }
+  if (screen === 'title' && (k === 'Enter' || k === ' ')) { briefRoom(firstUnfinished()); return; }
+  if (screen === 'briefing' && (k === 'Enter' || k === ' ')) { screen = 'play'; return; }
   if (screen === 'won' && k === 'Enter') {
     if (state.levelIndex >= LEVELS.length - 1) screen = 'campaign';
-    else startRoom(state.levelIndex + 1);
+    else briefRoom(state.levelIndex + 1);
     return;
   }
   if (screen === 'caught' && (k === 'Enter' || k === 'r' || k === 'R')) { startRoom(state.levelIndex); return; }
@@ -224,17 +264,19 @@ window.addEventListener('keydown', (event) => {
     if (ui.keypadOpen) { ui.keypadOpen = false; ui.codeEntry = ''; }
     else if (screen === 'play') screen = 'pause';
     else if (screen === 'pause') screen = 'play';
-    else if (screen === 'rooms' || screen === 'help') screen = 'title';
+    else if (screen === 'rooms' || screen === 'help' || screen === 'memory') screen = 'title';
+    else if (screen === 'briefing') screen = 'rooms';
     return;
   }
   if (screen !== 'play') {
-    if (k >= '1' && k <= '6' && screen === 'rooms') startRoom(Number(k) - 1);
+    if (k >= '1' && k <= '6' && screen === 'rooms') briefRoom(Number(k) - 1);
     return;
   }
   // In the room.
   if (k === 'p' || k === 'P') { screen = 'pause'; return; }
   if (k === 'r' || k === 'R') { startRoom(state.levelIndex); return; }
-  if (k === ' ') { flick(state); handleEvents(); return; }
+  if (k === 'e' || k === 'E') { doEcho(); return; }
+  if (k === ' ') { flick(state); noteVerb(memory, 'flick'); handleEvents(); return; }
   if (k === 'Tab') {
     ui.selectedBlock = (ui.selectedBlock + 1) % state.blocks.length;
     state.selectedBlock = ui.selectedBlock;
@@ -243,13 +285,14 @@ window.addEventListener('keydown', (event) => {
   if (k.startsWith('Arrow')) {
     const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const [dx, dy] = dirs[k];
-    slideBlock(state, ui.selectedBlock, dx, dy);
+    if (slideBlock(state, ui.selectedBlock, dx, dy)) noteVerb(memory, 'slide');
     handleEvents();
     return;
   }
   if (k === 'f' || k === 'F') {
     const [tx, ty] = pxToTile(mouse.x, mouse.y);
     knock(state, tx, ty);
+    noteVerb(memory, 'knock');
     handleEvents();
     return;
   }
@@ -287,9 +330,14 @@ function frame(ts) {
     return;
   }
   time += dt;
+  const fuseBurned = state.level ? 1 - Math.max(0, state.timeLeft) / state.level.time : 0;
+  stepAmbience(ambience, dt, state.lightsDim > 0, fuseBurned);
+  stepMemory(memory, dt);
   if (screen === 'play') {
     const input = tiltInput();
     step(state, dt, input);
+    stepWhisper(whisper, state, dt);
+    stepEcho(echo, dt);
     const strength = Math.hypot(input.tiltX, input.tiltY);
     tiltCreakT -= dt;
     if (strength > 0 && tiltCreakT <= 0) {
@@ -305,8 +353,20 @@ function render() {
   ui.buttons.length = 0;
   ui.selectedBlock = state.selectedBlock;
   drawRoom(ctx, state, time, ui);
+  drawAmbience(ctx, ui.ambience || ambience);
+  if (screen === 'play' || screen === 'pause' || screen === 'won' || screen === 'caught') {
+    drawEcho(ctx, ui.echo || echo, state, time);
+  }
   if (screen === 'play' || screen === 'pause') drawHud(ctx, state, time, ui);
+  if (screen === 'play') {
+    drawWhisper(ctx, ui.whisper || whisper, canvas.width, canvas.height, time);
+    const echoLabel = echo.cooldown <= 0 ? '👂 ECHO (E)' : `👂 listening ${echo.cooldown.toFixed(0)}s`;
+    drawButton(ctx, ui, 'echo', 16, canvas.height - 124, 150, 40, echoLabel, { font: 14 });
+  }
+  drawMemoryToasts(ctx, ui.memory || memory, canvas.width);
   if (screen === 'title') drawTitle(ctx, state, time, ui);
+  else if (screen === 'briefing') drawBriefing(ctx, state.level, canvas.width, canvas.height, drawButton, ui, time);
+  else if (screen === 'memory') drawMemoryWall(ctx, memory, canvas.width, canvas.height, drawButton, ui);
   else if (screen === 'rooms') drawRooms(ctx, state, time, ui);
   else if (screen === 'help') drawHelp(ctx, state, time, ui);
   else if (screen === 'pause') drawPause(ctx, state, time, ui);

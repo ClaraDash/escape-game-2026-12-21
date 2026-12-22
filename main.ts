@@ -8,6 +8,13 @@
 // Six rooms in a single frame each, a patrolling guard whose torch cone
 // your furniture can cut, an inventory bar, synthesized sound, and a
 // complete shell: title, room select, help, pause, escape and caught.
+// The room also speaks: a whisper ribbon names the next lock in the
+// walls' own voice, an echo knock (E) rings through the plaster and
+// every lock answers in gold, a memory wall keeps twelve achievements
+// and career stats, each room opens with a chalk-blueprint dossier,
+// and the cell stays alive between verbs — dust in the lamplight, a
+// dripping pipe, a mouse on the skirting, moonlight crawling east as
+// the guard's fuse burns down.
 //
 // The game is game/ as plain static files (no build step, no network).
 // This program preflights the entry, copies game/ and screenshots/ to
@@ -33,7 +40,11 @@ const ENTRY = {
     'Slide Your Wall', 'Tilt Your Floor', 'Flick Your Lights',
     'The Guard’s Round', 'Mind the Pressure', 'The Room Remembers',
   ],
-  controls: 'click floor = knock (he walks to the sound), drag walls/furniture to slide, W A S D tilt floor, Space flick lamp, [ ] pressure dial, digits keypad code, Tab+arrows slide, P pause, R restart, M mute',
+  controls: 'click floor = knock (he walks to the sound), drag walls/furniture to slide, W A S D tilt floor, Space flick lamp, E echo knock (locks answer in gold), [ ] pressure dial, digits keypad code, Tab+arrows slide, P pause, R restart, M mute',
+  voice: 'the room whispers the next lock in first person along the skirting board',
+  memory: 'twelve room memories (achievements), career stats and a rank from "a cell" to "the room that remembers"',
+  briefing: 'chalk blueprint dossier with lock chain, guard schedule and self-graded difficulty before each room',
+  ambience: 'dust motes, dripping pipe, skirting mouse, pipe sighs and a moonbeam that crawls as the countdown burns',
 };
 
 function listFiles(dir: string, prefix = ''): string[] {

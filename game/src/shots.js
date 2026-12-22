@@ -5,6 +5,10 @@
 // and the countdown running.
 
 import { createGame } from './sim.js';
+import { createWhisper } from './whisper.js';
+import { createMemory, unlockMemory } from './memory.js';
+import { createAmbience, stepAmbience } from './ambience.js';
+import { createEcho, sendEcho, stepEcho } from './echo.js';
 
 export function shotState(n) {
   if (n === 1) {
@@ -32,7 +36,21 @@ export function shotState(n) {
     s.signal = { x: 15.5, y: 5.5, t: 0.35 };
     s.message = 'Your wall is sliding, his key is pocketed, the guard’s torch breaks on your bookshelf. Knock him east.';
     s.messageT = 9;
-    return { state: s, screen: 'play', time: 12.4, ui: {} };
+    // The room's voice, mid-whisper, and an echo still answering: the
+    // keypad and dial glow gold so the lock chain reads in one frame.
+    const whisper = createWhisper();
+    whisper.id = 'code-enter';
+    whisper.text = 'He carries my code in his head. Knock him to my keypad, beside the door, and type it.';
+    whisper.shown = whisper.text.length;
+    const echo = createEcho();
+    sendEcho(echo, s);
+    stepEcho(echo, 1.55);
+    const memory = createMemory();
+    unlockMemory(memory, 'echo');
+    memory.toasts[0].t = 0.8;
+    const ambience = createAmbience(7);
+    stepAmbience(ambience, 2.4, false, 0.59);
+    return { state: s, screen: 'play', time: 12.4, ui: { whisper, echo, memory, ambience } };
   }
   if (n === 2) {
     // Tilt: the crank rolling out from behind the grate.
@@ -69,7 +87,13 @@ export function shotState(n) {
     key.taken = true;
     s.message = 'Your lamp is dead and the poster glows: 4-0-7. He is reading you.';
     s.messageT = 9;
-    return { state: s, screen: 'play', time: 5.6, ui: { keypadOpen: true, codeEntry: '4' } };
+    const ambience = createAmbience(11);
+    stepAmbience(ambience, 3.1, true, 0.22);
+    const whisper = createWhisper();
+    whisper.id = 'code-flick';
+    whisper.text = 'He stands under my poster. Space — kill my lamp and let the ink on me glow for him.';
+    whisper.shown = whisper.text.length;
+    return { state: s, screen: 'play', time: 5.6, ui: { keypadOpen: true, codeEntry: '4', ambience, whisper } };
   }
   // 4: out, with the door standing open behind him.
   const s = createGame(5, 11);

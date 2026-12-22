@@ -57,6 +57,27 @@ the corridor beyond the east wall as the countdown falls.
   grates, around furniture, to his feet.
 - **Flick** — Space. Your lamp dies for a few seconds: hidden ink glows,
   and a guard's eyes are half as sure in the dark.
+- **Echo** — E. Knock on yourself: a ring of sound runs out through your
+  own plaster and every lock you wear answers with a golden outline —
+  key, crank, ink, keypad, dial, door — so the whole chain lights up in
+  order. Only a room can read itself by ear.
+- **Whisper** — the chalk ribbon along your skirting is your own voice,
+  naming the next lock in first person: "He carries my code in his head.
+  Knock him to my keypad." Danger outranks coaching; silence when he is
+  already walking the right way.
+- **Briefing** — before you become a room you read its dossier: a chalk
+  blueprint of your floor plan (gold slides, red patrols, stripes wake),
+  the lock chain in falling order, the guard's schedule, and a difficulty
+  the room grades itself.
+- **Memory** — twelve memories scratched into the plaster (first wall
+  slid, first lamp killed, a prisoner out unseen, three locks in one
+  room…), career stats, and a rank that grows from "a cell" to "the room
+  that remembers". The memory wall hangs off the title screen.
+- **A living cell** — dust turning in your lamplight, a drip gathering on
+  your pipe, a mouse that owns the skirting board, the building sighing
+  through its joints, and moonlight crawling east across your floor as
+  the guard's fuse burns down. Kill the lamp and only the moonbeam and
+  the mouse's eyes remain.
 - **Locks** — the brass key turns itself when he reaches the door carrying
   it; the keypad answers only a prisoner standing at it who has seen the
   code (type digits or use the on-screen pad — brute force just buzzes);
@@ -95,7 +116,7 @@ Hand in the entry the way the grader does:
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-node tests/selftest.mjs   # 61 checks: every room solved through the room's own verbs
+node tests/selftest.mjs   # 84 checks: every room solved through the room's own verbs
 ```
 
 ## Layout
@@ -110,6 +131,11 @@ node tests/selftest.mjs   # 61 checks: every room solved through the room's own 
 - `game/src/hud.js` — mechanism banner, countdown, inventory, screens.
 - `game/src/app.js` — screens, input, the frame loop.
 - `game/src/sound.js` — the room's synthesized voice.
+- `game/src/whisper.js` — the room's first-person coaching ribbon.
+- `game/src/memory.js` — twelve memories, career stats, the memory wall.
+- `game/src/briefing.js` — chalk blueprint dossier before each room.
+- `game/src/ambience.js` — dust, drip, mouse, moonbeam: the living cell.
+- `game/src/echo.js` — knock on yourself; every lock answers in gold.
 - `game/src/shots.js` — frozen moments for the screenshots (`?shot=1..4`).
 - `tests/selftest.mjs` — solves all six rooms and checks the verbs.
 
