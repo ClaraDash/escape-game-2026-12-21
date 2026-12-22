@@ -78,11 +78,14 @@ export function drawDebrief(ctx, state, viewW, viewH, time) {
   const grade = gradeRoom(state);
   const lines = verdictLines(state);
   const lesson = lessonFor(state);
-  const w = 452;
-  const h = 118 + lines.length * 21 + 34;
-  const x = 34;
-  const y = viewH - h - 30;
+  const w = 392;
   ctx.save();
+  ctx.font = '600 14.5px Georgia, serif';
+  const wrapped = lines.map((line) => countWrapped(ctx, line, w - 118));
+  const bodyH = wrapped.reduce((a, b) => a + b, 0) * 20;
+  const h = 96 + bodyH + 40;
+  const x = 26;
+  const y = viewH - h - 26;
   ctx.translate(x + w / 2, y + h / 2);
   ctx.rotate(-0.012 + Math.sin(time * 0.7) * 0.002);
   ctx.translate(-w / 2, -h / 2);
@@ -102,8 +105,10 @@ export function drawDebrief(ctx, state, viewW, viewH, time) {
   ctx.fillText(grade.headline, 20, 56);
   ctx.font = '600 14.5px Georgia, serif';
   ctx.fillStyle = '#4a4238';
+  let ly = 84;
   lines.forEach((line, i) => {
-    wrapNote(ctx, line, 20, 84 + i * 21, w - 118, 19);
+    wrapNote(ctx, line, 20, ly, w - 118, 20);
+    ly += wrapped[i] * 20;
   });
   ctx.font = 'italic 600 13.5px Georgia, serif';
   ctx.fillStyle = '#7a3b3b';
@@ -128,6 +133,22 @@ export function drawDebrief(ctx, state, viewW, viewH, time) {
   ctx.restore();
   ctx.restore();
   void viewW;
+}
+
+function countWrapped(ctx, text, maxWidth) {
+  const words = text.split(' ');
+  let line = '';
+  let count = 1;
+  for (const word of words) {
+    const trial = line ? line + ' ' + word : word;
+    if (ctx.measureText(trial).width > maxWidth && line) {
+      count++;
+      line = word;
+    } else {
+      line = trial;
+    }
+  }
+  return count;
 }
 
 function wrapNote(ctx, text, x, y, maxWidth, lineHeight) {
